@@ -1,0 +1,19 @@
+services:
+  db:
+    build: ./db
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uroot", "-prootpass", "-e", "SELECT 1", "appdb"]
+      interval: 5s
+      retries: 30
+  web:
+    build: ./app
+    ports: ["8081:80"]
+    depends_on:
+      db:
+        condition: service_healthy
+  tests:
+    build: ./tests
+    profiles: ["test"]
+    environment:
+      BASE_URL: http://web
+    depends_on: [web]
